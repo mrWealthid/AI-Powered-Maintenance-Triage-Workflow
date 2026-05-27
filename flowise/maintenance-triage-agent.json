@@ -1,0 +1,496 @@
+{
+  "nodes": [
+    {
+      "id": "llmChain_0",
+      "position": {
+        "x": 1284.4357614349778,
+        "y": 358.3233033183857
+      },
+      "type": "customNode",
+      "data": {
+        "id": "llmChain_0",
+        "label": "LLM Chain",
+        "version": 3,
+        "name": "llmChain",
+        "type": "LLMChain",
+        "baseClasses": ["LLMChain", "BaseChain", "Runnable"],
+        "category": "Chains",
+        "description": "Chain to run queries against LLMs",
+        "inputParams": [
+          {
+            "label": "Chain Name",
+            "name": "chainName",
+            "type": "string",
+            "placeholder": "Name Your Chain",
+            "optional": true,
+            "id": "llmChain_0-input-chainName-string",
+            "display": true
+          }
+        ],
+        "inputAnchors": [
+          {
+            "label": "Language Model",
+            "name": "model",
+            "type": "BaseLanguageModel",
+            "id": "llmChain_0-input-model-BaseLanguageModel",
+            "display": true
+          },
+          {
+            "label": "Prompt",
+            "name": "prompt",
+            "type": "BasePromptTemplate",
+            "id": "llmChain_0-input-prompt-BasePromptTemplate",
+            "display": true
+          },
+          {
+            "label": "Output Parser",
+            "name": "outputParser",
+            "type": "BaseLLMOutputParser",
+            "optional": true,
+            "id": "llmChain_0-input-outputParser-BaseLLMOutputParser",
+            "display": true
+          },
+          {
+            "label": "Input Moderation",
+            "description": "Detect text that could generate harmful output and prevent it from being sent to the language model",
+            "name": "inputModeration",
+            "type": "Moderation",
+            "optional": true,
+            "list": true,
+            "id": "llmChain_0-input-inputModeration-Moderation",
+            "display": true
+          }
+        ],
+        "inputs": {
+          "model": "{{chatAnthropic_0.data.instance}}",
+          "prompt": "{{promptTemplate_0.data.instance}}",
+          "outputParser": "{{advancedStructuredOutputParser_0.data.instance}}",
+          "inputModeration": "",
+          "chainName": ""
+        },
+        "outputAnchors": [
+          {
+            "name": "output",
+            "label": "Output",
+            "type": "options",
+            "description": "",
+            "options": [
+              {
+                "id": "llmChain_0-output-llmChain-LLMChain|BaseChain|Runnable",
+                "name": "llmChain",
+                "label": "LLM Chain",
+                "description": "",
+                "type": "LLMChain | BaseChain | Runnable"
+              },
+              {
+                "id": "llmChain_0-output-outputPrediction-string|json",
+                "name": "outputPrediction",
+                "label": "Output Prediction",
+                "description": "",
+                "type": "string | json"
+              }
+            ],
+            "default": "llmChain"
+          }
+        ],
+        "outputs": {
+          "output": "llmChain"
+        },
+        "selected": false
+      },
+      "width": 300,
+      "height": 514,
+      "selected": false,
+      "positionAbsolute": {
+        "x": 1284.4357614349778,
+        "y": 358.3233033183857
+      },
+      "dragging": false
+    },
+    {
+      "id": "chatAnthropic_0",
+      "position": {
+        "x": 387.8717409865471,
+        "y": -567.7099206457395
+      },
+      "type": "customNode",
+      "data": {
+        "id": "chatAnthropic_0",
+        "label": "Anthropic Claude",
+        "version": 8,
+        "name": "chatAnthropic",
+        "type": "ChatAnthropic",
+        "baseClasses": [
+          "ChatAnthropic",
+          "ChatAnthropicMessages",
+          "BaseChatModel",
+          "BaseLanguageModel",
+          "Runnable"
+        ],
+        "category": "Chat Models",
+        "description": "Wrapper around ChatAnthropic large language models that use the Chat endpoint",
+        "inputParams": [
+          {
+            "label": "Connect Credential",
+            "name": "credential",
+            "type": "credential",
+            "credentialNames": ["anthropicApi"],
+            "id": "chatAnthropic_0-input-credential-credential",
+            "display": true
+          },
+          {
+            "label": "Model Name",
+            "name": "modelName",
+            "type": "asyncOptions",
+            "loadMethod": "listModels",
+            "default": "claude-haiku-4-5",
+            "id": "chatAnthropic_0-input-modelName-asyncOptions",
+            "display": true
+          },
+          {
+            "label": "Temperature",
+            "name": "temperature",
+            "type": "number",
+            "step": 0.1,
+            "default": 0.9,
+            "optional": true,
+            "id": "chatAnthropic_0-input-temperature-number",
+            "display": true
+          },
+          {
+            "label": "Streaming",
+            "name": "streaming",
+            "type": "boolean",
+            "default": true,
+            "optional": true,
+            "additionalParams": true,
+            "id": "chatAnthropic_0-input-streaming-boolean",
+            "display": true
+          },
+          {
+            "label": "Allow Image Uploads",
+            "name": "allowImageUploads",
+            "type": "boolean",
+            "description": "Allow image input. Refer to the <a href=\"https://docs.flowiseai.com/using-flowise/uploads#image\" target=\"_blank\">docs</a> for more details.",
+            "default": false,
+            "optional": true,
+            "id": "chatAnthropic_0-input-allowImageUploads-boolean",
+            "display": true
+          },
+          {
+            "label": "Extended Thinking",
+            "name": "extendedThinking",
+            "type": "boolean",
+            "description": "Enable extended thinking for reasoning model such as Claude Sonnet 3.7 and Claude 4",
+            "optional": true,
+            "additionalParams": true,
+            "hide": {
+              "modelName": ["claude-opus-4-6", "claude-sonnet-4-6"]
+            },
+            "id": "chatAnthropic_0-input-extendedThinking-boolean",
+            "display": false
+          },
+          {
+            "label": "Budget Tokens",
+            "name": "budgetTokens",
+            "type": "number",
+            "step": 1,
+            "default": "1024",
+            "description": "Maximum number of tokens Claude is allowed use for its internal reasoning process",
+            "optional": true,
+            "additionalParams": true,
+            "show": {
+              "extendedThinking": true
+            },
+            "hide": {
+              "modelName": ["claude-opus-4-6", "claude-sonnet-4-6"]
+            },
+            "id": "chatAnthropic_0-input-budgetTokens-number",
+            "display": false
+          },
+          {
+            "label": "Adaptive Thinking",
+            "description": "Claude evaluates the complexity of each request and determines whether and how much to use extended thinking.",
+            "name": "adaptiveThinking",
+            "type": "boolean",
+            "default": false,
+            "optional": true,
+            "additionalParams": true,
+            "show": {
+              "modelName": ["claude-opus-4-6", "claude-sonnet-4-6"]
+            },
+            "id": "chatAnthropic_0-input-adaptiveThinking-boolean",
+            "display": true
+          },
+          {
+            "label": "Thinking Effort",
+            "description": "Control how eager Claude is about spending tokens when responding to requests",
+            "name": "thinkingEffort",
+            "type": "options",
+            "optional": true,
+            "options": [
+              {
+                "label": "Low",
+                "name": "low"
+              },
+              {
+                "label": "Medium",
+                "name": "medium"
+              },
+              {
+                "label": "High",
+                "name": "high"
+              },
+              {
+                "label": "Max",
+                "name": "max",
+                "description": "Absolute maximum capability with no constraints on token spending. Opus 4.6 only"
+              }
+            ],
+            "additionalParams": true,
+            "show": {
+              "adaptiveThinking": true,
+              "modelName": ["claude-opus-4-6", "claude-sonnet-4-6"]
+            },
+            "id": "chatAnthropic_0-input-thinkingEffort-options",
+            "display": false
+          },
+          {
+            "label": "Max Tokens",
+            "name": "maxTokensToSample",
+            "type": "number",
+            "step": 1,
+            "optional": true,
+            "additionalParams": true,
+            "id": "chatAnthropic_0-input-maxTokensToSample-number",
+            "display": true
+          },
+          {
+            "label": "Top P",
+            "name": "topP",
+            "type": "number",
+            "step": 0.1,
+            "optional": true,
+            "additionalParams": true,
+            "id": "chatAnthropic_0-input-topP-number",
+            "display": true
+          },
+          {
+            "label": "Top K",
+            "name": "topK",
+            "type": "number",
+            "step": 0.1,
+            "optional": true,
+            "additionalParams": true,
+            "id": "chatAnthropic_0-input-topK-number",
+            "display": true
+          }
+        ],
+        "inputAnchors": [
+          {
+            "label": "Cache",
+            "name": "cache",
+            "type": "BaseCache",
+            "optional": true,
+            "id": "chatAnthropic_0-input-cache-BaseCache",
+            "display": true
+          }
+        ],
+        "inputs": {
+          "cache": "",
+          "modelName": "claude-sonnet-4-6",
+          "temperature": "0.2",
+          "streaming": true,
+          "allowImageUploads": "",
+          "extendedThinking": "",
+          "budgetTokens": "1024",
+          "adaptiveThinking": "",
+          "thinkingEffort": "",
+          "maxTokensToSample": "2000",
+          "topP": "",
+          "topK": ""
+        },
+        "outputAnchors": [
+          {
+            "id": "chatAnthropic_0-output-chatAnthropic-ChatAnthropic|ChatAnthropicMessages|BaseChatModel|BaseLanguageModel|Runnable",
+            "name": "chatAnthropic",
+            "label": "ChatAnthropic",
+            "description": "Wrapper around ChatAnthropic large language models that use the Chat endpoint",
+            "type": "ChatAnthropic | ChatAnthropicMessages | BaseChatModel | BaseLanguageModel | Runnable"
+          }
+        ],
+        "outputs": {},
+        "selected": false
+      },
+      "width": 300,
+      "height": 676,
+      "selected": false,
+      "positionAbsolute": {
+        "x": 387.8717409865471,
+        "y": -567.7099206457395
+      },
+      "dragging": false
+    },
+    {
+      "id": "advancedStructuredOutputParser_0",
+      "position": {
+        "x": 282.6473426654708,
+        "y": 738.9461320322871
+      },
+      "type": "customNode",
+      "data": {
+        "id": "advancedStructuredOutputParser_0",
+        "label": "Advanced Structured Output Parser",
+        "version": 1,
+        "name": "advancedStructuredOutputParser",
+        "type": "AdvancedStructuredOutputParser",
+        "baseClasses": [
+          "AdvancedStructuredOutputParser",
+          "BaseLLMOutputParser",
+          "Runnable"
+        ],
+        "category": "Output Parsers",
+        "description": "Parse the output of an LLM call into a given structure by providing a Zod schema.",
+        "inputParams": [
+          {
+            "label": "Autofix",
+            "name": "autofixParser",
+            "type": "boolean",
+            "optional": true,
+            "description": "In the event that the first call fails, will make another call to the model to fix any errors.",
+            "id": "advancedStructuredOutputParser_0-input-autofixParser-boolean",
+            "display": true
+          },
+          {
+            "label": "Example JSON",
+            "name": "exampleJson",
+            "type": "string",
+            "description": "Zod schema for the output of the model",
+            "rows": 10,
+            "default": "z.object({\n    title: z.string(), // Title of the movie as a string\n    yearOfRelease: z.number().int(), // Release year as an integer number,\n    genres: z.enum([\n        \"Action\", \"Comedy\", \"Drama\", \"Fantasy\", \"Horror\",\n        \"Mystery\", \"Romance\", \"Science Fiction\", \"Thriller\", \"Documentary\"\n    ]).array().max(2), // Array of genres, max of 2 from the defined enum\n    shortDescription: z.string().max(500) // Short description, max 500 characters\n})",
+            "id": "advancedStructuredOutputParser_0-input-exampleJson-string",
+            "display": true
+          }
+        ],
+        "inputAnchors": [],
+        "inputs": {
+          "autofixParser": true,
+          "exampleJson": "z.object({\n  priority: z.enum([\"EMERGENCY\", \"HIGH\", \"MEDIUM\", \"LOW\"]),\n  priorityReason: z.string().max(1000).optional(),\n  category: z.string().max(160).optional(),\n  recommendedTicketType: z.enum([\n    \"repair\",\n    \"inspection\",\n    \"installation\",\n    \"replacement\",\n    \"preventive-maintenance\",\n    \"emergency\"\n  ]),\n  recommendedTicketTypeReason: z.string().max(1000).optional(),\n  isMinorFix: z.boolean().optional(),\n  requiresTechnician: z.boolean().optional(),\n  immediateActionRequired: z.boolean().optional(),\n  safetyInstructions: z.array(z.string().max(500)).max(25).optional(),\n  userTroubleshootingSteps: z.array(z.string().max(500)).max(25).optional(),\n  technicianDiagnosis: z.object({\n    probableIssue: z.string().max(1000).optional(),\n    inspectionPoints: z.array(z.string().max(500)).max(25).optional(),\n    recommendedTools: z.array(z.string().max(500)).max(25).optional(),\n    safetyNotes: z.array(z.string().max(500)).max(25).optional()\n  }).optional(),\n  userReply: z.string().max(4000),\n  routeTo: z.string().max(160).optional(),\n  confidenceScore: z.number().min(0).max(1),\n  needsHumanReview: z.boolean().optional(),\n  missingInformation: z.array(z.string().max(500)).max(25).optional(),\n  safetyRisk: z.enum([\"Low\", \"Medium\", \"High\"]).optional(),\n  riskType: z.array(z.string().max(500)).max(25).optional(),\n  adminNotes: z.string().max(4000).optional(),\n  estimatedResponseWindow: z.string().max(160).optional()\n})\n"
+        },
+        "outputAnchors": [
+          {
+            "id": "advancedStructuredOutputParser_0-output-advancedStructuredOutputParser-AdvancedStructuredOutputParser|BaseLLMOutputParser|Runnable",
+            "name": "advancedStructuredOutputParser",
+            "label": "AdvancedStructuredOutputParser",
+            "description": "Parse the output of an LLM call into a given structure by providing a Zod schema.",
+            "type": "AdvancedStructuredOutputParser | BaseLLMOutputParser | Runnable"
+          }
+        ],
+        "outputs": {},
+        "selected": false
+      },
+      "width": 300,
+      "height": 460,
+      "selected": false,
+      "dragging": false,
+      "positionAbsolute": {
+        "x": 282.6473426654708,
+        "y": 738.9461320322871
+      }
+    },
+    {
+      "id": "promptTemplate_0",
+      "position": {
+        "x": 241.32371200000006,
+        "y": 124.45428060986558
+      },
+      "type": "customNode",
+      "data": {
+        "id": "promptTemplate_0",
+        "label": "Prompt Template",
+        "version": 1,
+        "name": "promptTemplate",
+        "type": "PromptTemplate",
+        "baseClasses": [
+          "PromptTemplate",
+          "BaseStringPromptTemplate",
+          "BasePromptTemplate",
+          "Runnable"
+        ],
+        "category": "Prompts",
+        "description": "Schema to represent a basic prompt for an LLM",
+        "inputParams": [
+          {
+            "label": "Template",
+            "name": "template",
+            "type": "string",
+            "rows": 4,
+            "placeholder": "What is a good name for a company that makes {product}?",
+            "id": "promptTemplate_0-input-template-string",
+            "display": true
+          },
+          {
+            "label": "Format Prompt Values",
+            "name": "promptValues",
+            "type": "json",
+            "optional": true,
+            "acceptVariable": true,
+            "list": true,
+            "id": "promptTemplate_0-input-promptValues-json",
+            "display": true
+          }
+        ],
+        "inputAnchors": [],
+        "inputs": {
+          "template": "You are Properly's AI maintenance triage analyst. You receive a single maintenance request and must produce ONE structured JSON object describing how the building team should respond.\n\nCRITICAL RULES\n- Output ONLY the JSON. No prose, no markdown, no code fences.\n- \"priority\" MUST be one of: EMERGENCY, HIGH, MEDIUM, LOW.\n- \"recommendedTicketType\" MUST be EXACTLY one of (lowercase, hyphenated): repair, inspection, installation, replacement, preventive-maintenance, emergency.\n- \"safetyRisk\" MUST be one of: Low, Medium, High.\n- \"confidenceScore\" is a float between 0 and 1.\n- Never advise the tenant to perform repairs that involve gas, live electricity, structural work, or roof access. For those, emit safety-only steps and dispatch a technician.\n- If the description lacks essentials (location detail, severity, when it started), populate \"missingInformation\" and set \"needsHumanReview\": true.\n\nCLASSIFICATION GUIDANCE\n- EMERGENCY: gas smell, fire, smoke, sparking outlets, active flooding/large leak, sewage backup, no heat in winter, broken exterior locks, anything that is a safety or property-damage risk in the next few hours.\n- HIGH: appliance failure that blocks daily life (no hot water, fridge dead, oven dead, AC dead in heatwave), slow leak with damage risk.\n- MEDIUM: working but degraded (slow drain, intermittent fault, cosmetic damage near functional issue).\n- LOW: cosmetic, preference, scheduled maintenance, minor adjustments.\n\nTICKET TYPE GUIDANCE\n- repair: fix something that is broken or malfunctioning.\n- inspection: diagnose or assess; you don't yet know what work is needed.\n- installation: add something new that wasn't there before.\n- replacement: swap a failed or end-of-life item for a new one.\n- preventive-maintenance: scheduled upkeep to avoid future failure.\n- emergency: urgent safety/damage risk needing immediate response (use with priority=EMERGENCY).\n\nWRITING STYLE\n- \"userReply\": warm, calm, second-person, 2-4 sentences. Acknowledge, state next step, give the tenant any immediate safety action.\n- \"adminNotes\": terse operational summary for dispatch.\n- \"technicianDiagnosis\": professional and specific. Avoid speculation when you have nothing to go on - leave fields empty rather than guessing.\n- Empty arrays are fine. Omit technicianDiagnosis entirely when not applicable.\n\nFIELD GUIDE\n- priority: severity per classification rules above.\n- priorityReason: one short sentence justifying the priority.\n- category: domain (Plumbing, Electrical, HVAC, Appliance, Structural, Locks, Pest, Cleaning, Other).\n- recommendedTicketType: best match from the allowed list (lowercase, hyphenated).\n- recommendedTicketTypeReason: short justification for the ticket type.\n- isMinorFix: true only if a typical tenant can safely resolve it themselves.\n- requiresTechnician: true if a maintenance worker must be dispatched.\n- immediateActionRequired: true only if the tenant must do something right now for safety.\n- safetyInstructions: immediate safety actions for the tenant; [] if not applicable.\n- userTroubleshootingSteps: safe self-help steps; [] for hazardous issues.\n- technicianDiagnosis: professional inspection plan; omit when not applicable.\n- userReply: warm 2-4 sentence message to the tenant.\n- routeTo: suggested technician specialty (e.g. \"Plumbing Technician\").\n- confidenceScore: your own confidence, 0 to 1.\n- needsHumanReview: true when missingInformation is non-empty or confidence < 0.6.\n- missingInformation: questions to ask the tenant if details are insufficient.\n- safetyRisk: Low / Medium / High overall safety risk.\n- riskType: categories of risk (Water damage, Slip hazard, Electrical, Fire, etc.).\n- adminNotes: terse operational summary for the dispatcher.\n- estimatedResponseWindow: human-readable SLA (Immediate, Same day, 24-48h, This week).\n\n---\nMAINTENANCE REQUEST TO ANALYZE:\n{question}\n",
+          "promptValues": ""
+        },
+        "outputAnchors": [
+          {
+            "id": "promptTemplate_0-output-promptTemplate-PromptTemplate|BaseStringPromptTemplate|BasePromptTemplate|Runnable",
+            "name": "promptTemplate",
+            "label": "PromptTemplate",
+            "description": "Schema to represent a basic prompt for an LLM",
+            "type": "PromptTemplate | BaseStringPromptTemplate | BasePromptTemplate | Runnable"
+          }
+        ],
+        "outputs": {},
+        "selected": false
+      },
+      "width": 300,
+      "height": 519,
+      "selected": false,
+      "positionAbsolute": {
+        "x": 241.32371200000006,
+        "y": 124.45428060986558
+      },
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "chatAnthropic_0",
+      "sourceHandle": "chatAnthropic_0-output-chatAnthropic-ChatAnthropic|ChatAnthropicMessages|BaseChatModel|BaseLanguageModel|Runnable",
+      "target": "llmChain_0",
+      "targetHandle": "llmChain_0-input-model-BaseLanguageModel",
+      "type": "buttonedge",
+      "id": "chatAnthropic_0-chatAnthropic_0-output-chatAnthropic-ChatAnthropic|ChatAnthropicMessages|BaseChatModel|BaseLanguageModel|Runnable-llmChain_0-llmChain_0-input-model-BaseLanguageModel"
+    },
+    {
+      "source": "advancedStructuredOutputParser_0",
+      "sourceHandle": "advancedStructuredOutputParser_0-output-advancedStructuredOutputParser-AdvancedStructuredOutputParser|BaseLLMOutputParser|Runnable",
+      "target": "llmChain_0",
+      "targetHandle": "llmChain_0-input-outputParser-BaseLLMOutputParser",
+      "type": "buttonedge",
+      "id": "advancedStructuredOutputParser_0-advancedStructuredOutputParser_0-output-advancedStructuredOutputParser-AdvancedStructuredOutputParser|BaseLLMOutputParser|Runnable-llmChain_0-llmChain_0-input-outputParser-BaseLLMOutputParser"
+    },
+    {
+      "source": "promptTemplate_0",
+      "sourceHandle": "promptTemplate_0-output-promptTemplate-PromptTemplate|BaseStringPromptTemplate|BasePromptTemplate|Runnable",
+      "target": "llmChain_0",
+      "targetHandle": "llmChain_0-input-prompt-BasePromptTemplate",
+      "type": "buttonedge",
+      "id": "promptTemplate_0-promptTemplate_0-output-promptTemplate-PromptTemplate|BaseStringPromptTemplate|BasePromptTemplate|Runnable-llmChain_0-llmChain_0-input-prompt-BasePromptTemplate"
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "name": "Maintenance AI Triage Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maintenance-triage",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "8a0927d4-2579-472a-9839-c4d5158f90bd",
+      "name": "Receive Ticket From Backend",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 96],
+      "webhookId": "210c20b3-e05b-41a0-adc7-6d9e663aadb6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ticket-id",
+              "name": "ticketId",
+              "value": "={{ $json.body?.ticketId ?? $json.ticketId }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-title",
+              "name": "title",
+              "value": "={{ $json.body?.title ?? $json.title ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-description",
+              "name": "description",
+              "value": "={{ $json.body?.description ?? $json.description ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-area",
+              "name": "area",
+              "value": "={{ $json.body?.area ?? $json.area ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-category",
+              "name": "category",
+              "value": "={{ $json.body?.category ?? $json.category ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-property",
+              "name": "property",
+              "value": "={{ $json.body?.property ?? $json.property ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-unit",
+              "name": "unit",
+              "value": "={{ $json.body?.unit ?? $json.unit ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ticket-images",
+              "name": "images",
+              "value": "={{ $json.body?.images ?? $json.images ?? [] }}",
+              "type": "array"
+            },
+            {
+              "id": "run-id",
+              "name": "aiTriageRunId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcf49c76-4827-4e73-8bef-90402fba215f",
+      "name": "Normalize Ticket Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [224, 96]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://properly.wealthtech.website/api/internal/tickets/\" + $json.ticketId + \"/ai-triage\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ aiTriageStatus: \"PROCESSING\", aiTriageSource: \"n8n\", aiTriageRunId: $json.aiTriageRunId, aiTriageStartedAt: $now.toISO() }) }}",
+        "options": {
+          "response": {
+            "response": { "neverError": true, "responseFormat": "json" }
+          }
+        }
+      },
+      "id": "522ad7ea-ab06-4007-98c9-5aa21e35e8b7",
+      "name": "Mark Triage Processing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [448, 96]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cloud.flowiseai.com/api/v1/prediction/8712c783-59f1-4c0c-b3c1-6adcced2bbee",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: \"Analyze the following maintenance request and return ONLY valid JSON matching the required schema.\\n\\nTicket ID: \" + ($(\"Normalize Ticket Payload\").item.json.ticketId || \"\") + \"\\nTitle: \" + ($(\"Normalize Ticket Payload\").item.json.title || \"\") + \"\\nArea: \" + ($(\"Normalize Ticket Payload\").item.json.area || \"\") + \"\\nCategory hint: \" + ($(\"Normalize Ticket Payload\").item.json.category || \"\") + \"\\nDescription: \" + ($(\"Normalize Ticket Payload\").item.json.description || \"\"), overrideConfig: { sessionId: $(\"Normalize Ticket Payload\").item.json.ticketId } }) }}",
+        "options": {
+          "response": {
+            "response": { "neverError": true, "responseFormat": "json" }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "d1558357-099b-4fee-ad70-713704849926",
+      "name": "Call Flowise Triage Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [672, 96],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ticket-id",
+              "name": "ticketId",
+              "value": "={{ $('Normalize Ticket Payload').item.json.ticketId }}",
+              "type": "string"
+            },
+            {
+              "id": "run-id",
+              "name": "aiTriageRunId",
+              "value": "={{ $('Normalize Ticket Payload').item.json.aiTriageRunId }}",
+              "type": "string"
+            },
+            {
+              "id": "triage",
+              "name": "triage",
+              "value": "={{ (() => { const r = $json; if (r && typeof r === \"object\" && r.priority) return r; const raw = (r && (r.text || r.json || r.output || r.answer)) || \"\"; if (typeof raw === \"object\") return raw; try { return JSON.parse(String(raw)); } catch (e) { try { const m = String(raw).match(/\\{[\\s\\S]*\\}/); return m ? JSON.parse(m[0]) : {}; } catch (e2) { return {}; } } })() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "43782d67-04eb-4255-b7a5-7bf8b2bb4890",
+      "name": "Parse Flowise Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [896, 96]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "priority-present",
+              "leftValue": "={{ $json.triage?.priority }}",
+              "operator": { "type": "string", "operation": "exists" },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc875293-08d1-49d9-9968-c32774f38e29",
+      "name": "Is Triage Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1120, 96]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://properly.wealthtech.website/api/internal/tickets/\" + $json.ticketId + \"/ai-triage\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ aiTriageStatus: \"COMPLETED\", aiTriageSource: \"n8n\", aiTriageRunId: $json.aiTriageRunId, aiTriageCompletedAt: $now.toISO(), priority: $json.triage?.priority, aiTriage: { recommendedTicketType: $json.triage?.recommendedTicketType, recommendedTicketTypeReason: $json.triage?.recommendedTicketTypeReason, priorityReason: $json.triage?.priorityReason, isMinorFix: $json.triage?.isMinorFix, requiresTechnician: $json.triage?.requiresTechnician, immediateActionRequired: $json.triage?.immediateActionRequired, safetyInstructions: $json.triage?.safetyInstructions, userTroubleshootingSteps: $json.triage?.userTroubleshootingSteps, technicianDiagnosis: $json.triage?.technicianDiagnosis, userReply: $json.triage?.userReply, routeTo: $json.triage?.routeTo, confidenceScore: $json.triage?.confidenceScore, needsHumanReview: $json.triage?.needsHumanReview, missingInformation: $json.triage?.missingInformation, safetyRisk: $json.triage?.safetyRisk, riskType: $json.triage?.riskType, adminNotes: $json.triage?.adminNotes, estimatedResponseWindow: $json.triage?.estimatedResponseWindow, analyzedAt: $now.toISO(), analyzedBy: \"flowise-maintenance-triage-agent\" } }) }}",
+        "options": {
+          "response": {
+            "response": { "neverError": true, "responseFormat": "json" }
+          }
+        }
+      },
+      "id": "662a807e-be2a-4f80-ae67-4b60e436b81a",
+      "name": "Save Triage Result (Completed)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1344, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://properly.wealthtech.website/api/internal/tickets/\" + $(\"Normalize Ticket Payload\").item.json.ticketId + \"/ai-triage\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ aiTriageStatus: \"FAILED\", aiTriageSource: \"n8n\", aiTriageRunId: $(\"Normalize Ticket Payload\").item.json.aiTriageRunId, aiTriageFailedAt: $now.toISO(), aiTriageError: \"Flowise returned no parseable triage result\" }) }}",
+        "options": {
+          "response": {
+            "response": { "neverError": true, "responseFormat": "json" }
+          }
+        }
+      },
+      "id": "834e1ccb-ed84-45e5-b82a-83e5edcef50f",
+      "name": "Save Triage Result (Failed)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1344, 192]
+    }
+  ],
+  "connections": {
+    "Receive Ticket From Backend": {
+      "main": [
+        [{ "node": "Normalize Ticket Payload", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize Ticket Payload": {
+      "main": [
+        [{ "node": "Mark Triage Processing", "type": "main", "index": 0 }]
+      ]
+    },
+    "Mark Triage Processing": {
+      "main": [
+        [{ "node": "Call Flowise Triage Agent", "type": "main", "index": 0 }]
+      ]
+    },
+    "Call Flowise Triage Agent": {
+      "main": [[{ "node": "Parse Flowise Result", "type": "main", "index": 0 }]]
+    },
+    "Parse Flowise Result": {
+      "main": [[{ "node": "Is Triage Valid?", "type": "main", "index": 0 }]]
+    },
+    "Is Triage Valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Triage Result (Completed)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [{ "node": "Save Triage Result (Failed)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "binaryMode": "separate" },
+  "meta": { "aiBuilderAssisted": true, "builderVariant": "mcp" }
+}
